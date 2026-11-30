@@ -1,1 +1,1 @@
-window.TITLES={"tp-a1-01-intro": "تمهيد: كلمات Kapitel 10 ونطقها", "tp-a1-01": "Kapitel 10: Epochen der deutschen Dramatik"};
+window.TITLES={"tp-a1-01-intro": "تمهيد: كلمات الدرس ونطقها", "tp-a1-01": "Kapitel 10: Epochen der deutschen Dramatik"};
