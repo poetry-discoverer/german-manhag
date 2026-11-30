@@ -375,3 +375,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 ;(function(){ function fix(b){ try{ const t=(b.textContent||'').trim(); b.setAttribute('aria-label', t==='⏸'||t==='⏹'||t==='‖'||t==='■'?'إيقاف':'تشغيل'); }catch(e){} }
  function all(){ document.querySelectorAll('.pl-play').forEach(fix); }
  const mo=new MutationObserver(all); document.addEventListener('DOMContentLoaded',()=>{ all(); mo.observe(document.body,{subtree:true,childList:true,characterData:true}); }); if(document.readyState!=='loading'){ all(); mo.observe(document.body,{subtree:true,childList:true,characterData:true}); } })();
+/* tap-to-reveal translation (German paragraph cards). State kept per card in sessionStorage; default collapsed. */
+(function(){try{
+var P='tp_tr_'+location.pathname+'_';
+function apply(w,on){w.classList.toggle('open',on);var b=w.querySelector('.tr-tog');if(b){b.setAttribute('aria-expanded',on?'true':'false');var l=b.querySelector('.tr-lab');if(l)l.textContent=on?'خبّي الترجمة':'شوف الترجمة';}}
+function toggle(w){var on=!w.classList.contains('open');apply(w,on);try{sessionStorage.setItem(P+w.getAttribute('data-k'),on?'1':'0')}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('.tr-tog');var d=t.closest('[data-trde]');if(!b&&!d)return;if(d&&window.getSelection&&String(window.getSelection()).length>0)return;var w=(b||d).closest('.trwrap');if(w)toggle(w)});
+function restore(){document.querySelectorAll('.trwrap:not([data-ri])').forEach(function(w){w.setAttribute('data-ri','1');var v=null;try{v=sessionStorage.getItem(P+w.getAttribute('data-k'))}catch(e){}apply(w,v==='1')})}
+new MutationObserver(restore).observe(document.documentElement,{childList:true,subtree:true});restore();
+}catch(e){}})();

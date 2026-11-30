@@ -1,1 +1,1 @@
-window.TITLES={"tp-a1-01": "الدرس 1 (قريبًا)"};
+window.TITLES={"tp-a1-01": "Kapitel 10: Epochen der deutschen Dramatik"};
