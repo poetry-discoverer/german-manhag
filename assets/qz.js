@@ -64,7 +64,7 @@ function exam(set,pool,full){ const n=full?pool.length:Math.min(20,pool.length),
 function practiceList(k){ const d=due(), inP=d.filter(b=>k==='all'||b.c===k), ids={}; inP.forEach(b=>ids[b.id]=1); return shuf(inP).concat(shuf(pool(k)).filter(b=>!ids[b.id])); }
 function pool(set){ return set==='all'?BANK:BANK.filter(b=>b.c===set); }
 function examHome(){ const s=S(); const sets=SITE.sets;
-  let h='<div class="lesson-head"><div class="emoji"><span class="em">📝</span></div><h1>الامتحانات<span class="h1-en" dir="ltr">Exams</span></h1><p style="color:var(--ink-soft)">تدريب بتصحيح فوري وشرح لكل إجابة، أو امتحان تجريبي بوقت. نتيجتك بتتحفظ.</p></div>';
+  let h='<div class="lesson-head"><div class="emoji"><span class="em">📝</span></div><h1>الامتحانات<span class="h1-en" dir="ltr">Exams</span></h1><p style="color:var(--ink-soft)">'+(BANK.length?'تدريب بتصحيح فوري وشرح لكل إجابة، أو امتحان تجريبي بوقت. نتيجتك بتتحفظ.':'لسه مفيش أسئلة في الامتحانات. هتظهر هنا لما تتضاف.')+'</p></div>';
   sets.forEach(k=>{ const n=pool(k).length, r=s.exams[k]; const en=Math.min(20,n);
     h+='<div class="plan-card" style="margin-bottom:14px"><h2 style="margin:0 0 6px">'+NAMES[k]+'</h2><p style="color:#666;margin:0 0 12px">'+n+' سؤال'+(r?' · آخر نتيجة '+r.last+'% · أفضل '+r.best+'%':'')+'</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pl-next" style="flex:1;min-width:140px" data-m="p" data-k="'+k+'">تدريب</button><button class="pl-next" style="flex:1;min-width:140px;background:#5ac8d6;box-shadow:0 6px 0 #46abb8" data-m="e" data-k="'+k+'">امتحان تجريبي · '+en+' سؤال · '+Math.round(en*45/60)+' دقيقة</button></div></div>'; });
   
