@@ -1873,3 +1873,24 @@ html body header.topbar #lvstrip .wrap{height:auto!important;min-height:44px!imp
 html body:not(.v5-quiz) header.topbar #lvstrip .wrap{height:auto!important;min-height:44px!important}
 body .lvstrip .wrap a.lvb{height:auto!important;min-height:44px!important;min-width:44px!important;padding-top:0!important;padding-bottom:0!important}
 main a[href="progress.html"]{display:inline-flex!important;align-items:center!important;min-height:44px!important}
+
+/* ------------------------------------------------------------
+   narrow-phone header fit (Dec 12): on pages whose top bar carries
+   all five controls, the stats row was wider than the header below
+   412px, so the settings and Aa pills sat at negative x and could
+   not be reached (html/body clip x). Same pills, same look, only
+   tighter spacing; the streak pill drops to its flame under 380px,
+   where its label is what pushes the row past the screen. Pages
+   without the settings pill (lesson pages) keep their exact look.
+   Nothing here changes height or order.
+   ------------------------------------------------------------ */
+@media (max-width:411px){
+  html body header.topbar:has(a.pill[href$="settings.html"]) .stats{gap:4px!important;justify-content:center!important;max-width:100%!important}
+  html body header.topbar:has(a.pill[href$="settings.html"]) .stats .pill,
+  html body header.topbar:has(a.pill[href$="settings.html"]) .stats #zbtn,
+  html body header.topbar:has(a.pill[href$="settings.html"]) .stats #sfxp{padding:0 7px!important;flex:0 0 auto!important}
+}
+@media (max-width:380px){
+  html body header.topbar:has(a.pill[href$="settings.html"]) .stats .pill.streak{font-size:0!important;padding:0 9px!important;gap:0!important}
+  html body header.topbar:has(a.pill[href$="settings.html"]) .stats .pill.streak .em{font-size:14px!important;width:auto!important}
+}
