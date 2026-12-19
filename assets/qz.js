@@ -6,8 +6,8 @@ const EXAMS=window.EXAMS||[]; EXAMS.forEach(e=>(e.items||[]).forEach(b=>{ byId[b
 function S(){ const s=state(); s.sr=s.sr||{}; s.exams=s.exams||{}; return s; }
 function sv(s){ save(s); if(window.refreshHeader) refreshHeader(); }
 function addXp(n){ const s=S(); s.xp+=n; sv(s); }
-function srMiss(id){ const s=S(); s.sr[id]={st:0,due:Date.now()}; sv(s); }
-function srRight(id){ const s=S(), r=s.sr[id]; if(!r) return; if(r.st===0){ s.sr[id]={st:1,due:Date.now()+7*DAY}; } else { delete s.sr[id]; s.srm=(s.srm||0)+1; } sv(s); }
+function srMiss(id){ const s=S(); const e=s.sr[id]||{}; s.sr[id]={st:0,due:Date.now(),b:e.b}; sv(s); }
+function srRight(id){ const s=S(), r=s.sr[id]; if(!r) return; if(r.st===0){ s.sr[id]={st:1,due:Date.now()+7*DAY,b:r.b}; } else { delete s.sr[id]; s.srm=(s.srm||0)+1; } sv(s); }
 function shuf(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function prep(b){ const ms=Array.isArray(b.a); const ix=shuf(b.o.map((_,i)=>i)); if(b.o.length===2||b.type==='tf') ix.sort((x,y)=>x-y); return {b, ix, ms, a:ms?b.a.map(x=>ix.indexOf(x)).sort((x,y)=>x-y):ix.indexOf(b.a)}; }
 function el(h){ if(!root) return; root.innerHTML=h; window.scrollTo(0,0); }
@@ -136,10 +136,13 @@ function studiedHome(){ const P=studiedPool(); const m=studiedMap();
   }
   function chipSt(on){ return 'font:inherit;font-weight:800;padding:10px 16px;border-radius:14px;border:2px solid '+(on?'#35a672':'#e0f0f2')+';background:'+(on?'#e8f8d8':'#fff')+';color:#333;cursor:pointer'; }
   draw(); }
-function due(){ const s=S(), t=Date.now(); return Object.keys(s.sr).filter(id=>byId[id]&&s.sr[id].due<=t).map(id=>byId[id]); }
-function reviewHome(){ const s=S(), d=due(), all=Object.keys(s.sr).filter(id=>byId[id]); const later=all.length-d.length; const nxt=all.filter(id=>s.sr[id].due>Date.now()).map(id=>s.sr[id].due).sort()[0];
+function bankOf(id){ const e=S().sr[id]; if(e&&e.b) return e.b; return byId[id]; }
+function srSweep(){ const s=S(); const bad=Object.keys(s.sr).filter(id=>!bankOf(id)); if(!bad.length) return 0; bad.forEach(id=>{ delete s.sr[id]; }); sv(s); return bad.length; }
+function due(){ const s=S(), t=Date.now(); return Object.keys(s.sr).filter(id=>bankOf(id)&&s.sr[id].due<=t).map(bankOf); }
+function reviewHome(){ const swept=srSweep(); const s=S(), d=due(), all=Object.keys(s.sr).filter(id=>bankOf(id)); const later=all.length-d.length; const nxt=all.filter(id=>s.sr[id].due>Date.now()).map(id=>s.sr[id].due).sort()[0];
   let h='<div class="lesson-head"><div class="emoji"><span class="em">📚</span></div><h1>المراجعة<span class="h1-en" dir="ltr">Review</span></h1><p style="color:var(--ink-soft)">أي سؤال تغلط فيه بيتحط هنا فوراً، وبيتكرر لحد ما تجاوبه صح. بعد كده بيرجعلك بعد أسبوع، لحد ما تثبت معلومتها.</p></div>';
   h+='<div class="plan-card" style="text-align:center"><div style="font-size:64px;font-weight:900;color:'+(d.length?'#ff9600':'#35a672')+'">'+d.length+'</div><h2>'+(d.length?'سؤال جاهز للمراجعة دلوقتي':'مفيش مراجعة مستحقة دلوقتي ✅')+'</h2><p style="color:#666">'+(later?later+' سؤال تاني مستني موعده'+(nxt?' (أقرب واحد: '+new Date(nxt).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'})+')':''):'')+'</p><p style="color:#666">ثبّتّ حتى الآن: '+(s.srm||0)+' سؤال</p>'+(d.length?'<button class="pl-next" id="qgo0">ابدأ المراجعة</button>':'<a class="pl-next" href="exam.html" style="display:block;text-decoration:none">تدريب على الأسئلة</a>')+'</div>';
+  if(swept) h+='<div class="plan-card" style="background:#fff8e6;border:1px solid #f0d9a8"><p style="margin:0;color:#7a5b00;font-weight:700">اتشال '+swept+' سؤال من المراجعة، لأن الدرس بتاعهم اتغيّر أو مش موجود في بنك الأسئلة، فمش هنقدر نعرضهم تاني.</p></div>';
   el(h); const g=document.getElementById('qgo0'); if(g) g.onclick=()=>session(shuf(d),'review',r=>{ el('<div class="plan-card" style="text-align:center"><div style="font-size:56px">🌟</div><h2>خلصت المراجعة: '+r.right+' من '+r.total+'</h2><p style="color:#666">اللي غلطت فيه هتلاقيه في المراجعة فوراً، واللي صح هيرجعلك بعد أسبوع.</p></div><a class="pl-next" href="review.html" style="text-align:center;text-decoration:none">تمام</a>'); }); }
 
 // ---- module mode: exam.html?m=<module id>&k=p (practice) | t (module test) | e (module exam)
