@@ -1495,3 +1495,31 @@ function fix(root){
 var T=null;function run(){T=null;try{document.querySelectorAll('.pl-fb,.fb-t,#qz .pl-q,.pl-why,.pl-text').forEach(fix)}catch(e){}}
 new MutationObserver(function(){if(!T)T=setTimeout(run,60)}).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}})();
+/* offline download guard: a download that dies mid-way leaves files in the offline cache with no record, and nothing ever removed them. This finds them on the next page load. While a download runs it holds a Web Lock named for its lesson; the browser drops that lock when the page dies, so a lock that is free proves no download is running for that lesson. */
+window.OFFLINE=(function(){
+  const PEND='__pending__/',GRACE=300000;
+  function root(){ const p=location.pathname.split('/'); return (p.length>2&&p[1]&&p[1].indexOf('.')<0)?'/'+p[1]+'/':'/' }
+  const key=id=>root()+PEND+encodeURIComponent(id);
+  const lname=id=>'offline-dl-'+id;
+  async function open(cn){ try{ return await caches.open(cn) }catch(e){ return null } }
+  async function begin(c,id,keys){ try{ await c.put(key(id),new Response(JSON.stringify({k:keys,t:Date.now()}),{headers:{'content-type':'application/json'}})) }catch(e){} }
+  async function end(c,id){ try{ await c.delete(key(id)) }catch(e){} }
+  async function clean(c,keys){ for(const u of keys||[]){ try{ await c.delete(u) }catch(e){} } }
+  function free(id){ if(!navigator.locks) return Promise.resolve(null);
+    return new Promise(r=>navigator.locks.request(lname(id),{ifAvailable:true},l=>r(!!l))); }
+  async function lock(id,fn){ if(!navigator.locks){ await fn(); return true }
+    let ran=false;
+    await navigator.locks.request(lname(id),{ifAvailable:true},async l=>{ if(!l) return; ran=true; await fn(); });
+    return ran; }
+  async function sweep(cn){ const c=await open(cn); if(!c) return []; const out=[];
+    let ks=[]; try{ ks=await c.keys() }catch(e){ return out }
+    for(const req of ks){ const p=new URL(req.url).pathname; const i=p.indexOf('/'+PEND); if(i<0) continue;
+      const id=decodeURIComponent(p.slice(i+PEND.length+1));
+      let j=null; try{ j=await (await c.match(req)).json() }catch(e){}
+      const f=await free(id);
+      const dead=f===null?(!j||Date.now()-(j.t||0)>GRACE):f;
+      if(!dead) continue;
+      await clean(c,j&&j.k); await end(c,id); out.push(id); }
+    return out; }
+  return {root,key,open,begin,end,clean,lock,sweep};
+})();

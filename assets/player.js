@@ -343,13 +343,18 @@ render();
     return Array.from(new Set(u)); };
   const b=document.createElement('button'); b.className='pdf-link'; b.style.cssText='cursor:pointer;font-family:inherit;font-size:inherit;margin-inline-start:8px'; head.appendChild(b);
   const fmt=n=>(n/1048576).toFixed(1)+' MB';
-  async function paint(){ const q=st(); const o=q.off&&q.off[LID]; b.disabled=false; b.textContent=o?'✅ متحمّل للأوفلاين ('+fmt(o)+') · اضغط للحذف':'⬇️ حمّل الدرس للأوفلاين'; }
-  b.onclick=async()=>{ const q0=st(); if(q0.off&&q0.off[LID]){ const c=await caches.open(CN); for(const u of urls()) await c.delete(u); delete q0.off[LID]; save(q0); return paint(); }
+  const size=o=>o&&(o.n||o);
+  async function paint(){ const q=st(); const o=q.off&&q.off[LID]; b.disabled=false; b.textContent=o?'✅ متحمّل للأوفلاين ('+fmt(size(o))+') · اضغط للحذف':'⬇️ حمّل الدرس للأوفلاين'; }
+  b.onclick=async()=>{ const q0=st(); const o0=q0.off&&q0.off[LID];
+    if(o0){ const c=await caches.open(CN); for(const u of ((o0&&o0.k)||urls())) await c.delete(u); delete q0.off[LID]; save(q0); return paint(); }
     b.disabled=true; const c=await caches.open(CN); const L=urls(); let tot=0, i=0;
-    try{ for(const u of L){ const r=await fetch(u,{cache:'reload'}); if(!r.ok) throw new Error(u); const bl=await r.clone().blob(); tot+=bl.size; await c.put(u,r); i++; b.textContent='⏳ بيتحمّل '+i+' / '+L.length; }
-      const q=st(); q.off=q.off||{}; q.off[LID]=tot; save(q); paint(); }
-    catch(e){ b.disabled=false; b.textContent='⚠️ فشل التحميل. جرّب تاني وإنت على النت'; } };
-  paint(); })();
+    const ran=await OFFLINE.lock(LID,async()=>{ await OFFLINE.begin(c,LID,L);
+      try{ for(const u of L){ const r=await fetch(u,{cache:'reload'}); if(!r.ok) throw new Error(u); const bl=await r.clone().blob(); tot+=bl.size; await c.put(u,r); i++; b.textContent='⏳ بيتحمّل '+i+' / '+L.length; await OFFLINE.begin(c,LID,L); }
+        const q=st(); q.off=q.off||{}; q.off[LID]={n:tot,k:L}; save(q); paint(); }
+      catch(e){ await OFFLINE.clean(c,L); b.disabled=false; b.textContent='⚠️ فشل التحميل. جرّب تاني وإنت على النت'; }
+      finally{ await OFFLINE.end(c,LID); } });
+    if(!ran){ b.disabled=false; b.textContent='⏳ التحميل شغال في تاب تاني'; setTimeout(paint,4000); } };
+  paint(); OFFLINE.sweep(CN); })();
 
 // ---- glossary: tap an English term to see its meaning and jump to the lesson that explains it
 (function(){ const G=(window.GLOSSARY||[]).concat(window.GGLOSSARY||[]); if(!G.length) return; const map={}; G.forEach(e=>{ map[e.t]=e; const b=e.t.replace(/\s*\([^)]*\)\s*$/,''); if(b&&!map[b]) map[b]=e; });
