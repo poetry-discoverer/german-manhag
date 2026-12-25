@@ -64,7 +64,7 @@ function exam(set,pool,full){ if(!pool.length){ el('<div class="plan-card" style
   show(); }
 function practiceList(k){ const d=due(), inP=d.filter(b=>k==='all'||b.c===k), ids={}; inP.forEach(b=>ids[b.id]=1); return shuf(inP).concat(shuf(pool(k)).filter(b=>!ids[b.id])); }
 function pool(set){ return set==='all'?BANK:BANK.filter(b=>b.c===set); }
-function examHome(){ const s=S(); const sets=SITE.sets;
+function examHome(){ const s=S(); const courses=new Set(BANK.map(b=>b.c)); const sets=SITE.sets.filter(k=>k!=='all'||courses.size>1);
   let h='<div class="lesson-head"><div class="emoji"><span class="em">📝</span></div><h1>الامتحانات<span class="h1-en" dir="ltr">Exams</span></h1><p style="color:var(--ink-soft)">'+(BANK.length?'تدريب بتصحيح فوري وشرح لكل إجابة، أو امتحان تجريبي بوقت. نتيجتك بتتحفظ.':'لسه مفيش أسئلة في الامتحانات. هتظهر هنا لما تتضاف.')+'</p></div>';
   sets.forEach(k=>{ const n=pool(k).length, r=s.exams[k];
     if(!n){ h+='<div class="plan-card" style="margin-bottom:14px"><h2 style="margin:0 0 6px">'+NAMES[k]+'</h2><p style="color:#666;margin:0">لسه مفيش أسئلة في الامتحانات. الأسئلة بتتضاف من الدروس، وهتظهر هنا أول ما تتضاف.</p></div>'; return; }
