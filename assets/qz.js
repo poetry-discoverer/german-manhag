@@ -36,6 +36,7 @@ function askMs(p,cb){ const sel=new Set(); let lock=false; const fb=document.get
 // ---- instant-feedback session (practice and review)
 function session(list,mode,onEnd){
   const Q=list.map(prep); const N0=Q.length; let i=0, right=0, wrong=0;
+  if(!N0){ el('<div class="plan-card" style="text-align:center"><div style="font-size:56px">📝</div><h2>لسه مفيش أسئلة</h2><p style="color:#666">مفيش أسئلة جاهزة هنا دلوقتي، فمفيش تدريب يتعمل. الأسئلة بتتضاف من الدروس.</p><a class="pl-next" href="exam.html" style="display:block;text-align:center;text-decoration:none">رجوع للامتحانات</a></div>'); return; }
   function show(){ if(i>=Q.length){ return onEnd({right,wrong,total:N0}); }
     const p=Q[i]; el(qHtml(p,Math.min(i+1,N0),N0,p.b.lt)); p.tries=p.tries||0;
     if(p.ms){ return askMs(p,ok=>{ if(ok){ if(!p.tries) right++; snd.right(); addXp(mode==='review'?5:(p.tries?0:2)); srRight(p.b.id); } else { wrong++; snd.wrong(); srMiss(p.b.id); if(p.tries<3){ p.tries++; Q.push(p); } } document.getElementById('qgo').onclick=()=>{ i++; show(); }; }); }
@@ -45,7 +46,7 @@ function session(list,mode,onEnd){
       document.getElementById('qfb').innerHTML=fbHtml(p,k,ok); document.getElementById('qgo').onclick=()=>{ i++; show(); }; }); }
   show(); }
 // ---- timed mock exam
-function exam(set,pool,full){ const n=full?pool.length:Math.min(20,pool.length), secs=n*45; const Q=shuf(pool).slice(0,n).map(prep), ans=new Array(n).fill(-1); let i=0, left=secs, tm=null;
+function exam(set,pool,full){ if(!pool.length){ el('<div class="plan-card" style="text-align:center"><div style="font-size:56px">📝</div><h2>لسه مفيش أسئلة</h2><p style="color:#666">مفيش أسئلة جاهزة للامتحان ده دلوقتي.</p><a class="pl-next" href="exam.html" style="display:block;text-align:center;text-decoration:none">رجوع للامتحانات</a></div>'); return; } const n=full?pool.length:Math.min(20,pool.length), secs=n*45; const Q=shuf(pool).slice(0,n).map(prep), ans=new Array(n).fill(-1); let i=0, left=secs, tm=null;
   function fmt(t){ return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
   function show(){ const p=Q[i]; el(qHtml(p,i+1,n,'⏱ <span id="qt">'+fmt(left)+'</span>')+'<div style="display:flex;gap:10px;margin-top:14px"><button class="pl-next" id="qprev" style="background:#e0f0f2;color:#555;box-shadow:0 6px 0 #cfcfcf"'+(i?'':' disabled')+'>السابق</button>'+(i<n-1?'<button class="pl-next" id="qnx">التالي</button>':'<button class="pl-next" id="qfin" style="background:#5ac8d6;box-shadow:0 6px 0 #46abb8">سلّم الامتحان</button>')+'</div>');
     root.querySelectorAll('.pl-opt').forEach(o=>{ if(+o.dataset.k===ans[i]) o.classList.add('right'); o.onclick=()=>{ ans[i]=+o.dataset.k; root.querySelectorAll('.pl-opt').forEach(x=>x.classList.toggle('right',+x.dataset.k===ans[i])); }; });
@@ -65,7 +66,9 @@ function practiceList(k){ const d=due(), inP=d.filter(b=>k==='all'||b.c===k), id
 function pool(set){ return set==='all'?BANK:BANK.filter(b=>b.c===set); }
 function examHome(){ const s=S(); const sets=SITE.sets;
   let h='<div class="lesson-head"><div class="emoji"><span class="em">📝</span></div><h1>الامتحانات<span class="h1-en" dir="ltr">Exams</span></h1><p style="color:var(--ink-soft)">'+(BANK.length?'تدريب بتصحيح فوري وشرح لكل إجابة، أو امتحان تجريبي بوقت. نتيجتك بتتحفظ.':'لسه مفيش أسئلة في الامتحانات. هتظهر هنا لما تتضاف.')+'</p></div>';
-  sets.forEach(k=>{ const n=pool(k).length, r=s.exams[k]; const en=Math.min(20,n);
+  sets.forEach(k=>{ const n=pool(k).length, r=s.exams[k];
+    if(!n){ h+='<div class="plan-card" style="margin-bottom:14px"><h2 style="margin:0 0 6px">'+NAMES[k]+'</h2><p style="color:#666;margin:0">لسه مفيش أسئلة في الامتحانات. الأسئلة بتتضاف من الدروس، وهتظهر هنا أول ما تتضاف.</p></div>'; return; }
+    const en=Math.min(20,n);
     h+='<div class="plan-card" style="margin-bottom:14px"><h2 style="margin:0 0 6px">'+NAMES[k]+'</h2><p style="color:#666;margin:0 0 12px">'+n+' سؤال'+(r?' · آخر نتيجة '+r.last+'% · أفضل '+r.best+'%':'')+'</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pl-next" style="flex:1;min-width:140px" data-m="p" data-k="'+k+'">تدريب</button><button class="pl-next" style="flex:1;min-width:140px;background:#5ac8d6;box-shadow:0 6px 0 #46abb8" data-m="e" data-k="'+k+'">امتحان تجريبي · '+en+' سؤال · '+Math.round(en*45/60)+' دقيقة</button></div></div>'; });
   
   if(EXAMS.length) h='<a class="pl-next" href="exams.html" style="display:block;text-align:center;text-decoration:none;margin-bottom:16px;background:#8be4f0;box-shadow:0 6px 0 #60c4d1">🧪 امتحانات الدروس والوحدات والكورسات</a>'+h;
